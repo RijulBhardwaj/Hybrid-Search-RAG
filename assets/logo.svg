@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="logo">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+<rect width="128" height="128" rx="28" fill="url(#g)"/>
+<circle cx="52" cy="58" r="22" fill="none" stroke="#ffffff" stroke-width="7"/><circle cx="76" cy="58" r="22" fill="none" stroke="#22d3ee" stroke-width="7"/><path d="M82 82l16 16" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+</svg>
