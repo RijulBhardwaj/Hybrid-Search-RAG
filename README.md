@@ -14,6 +14,8 @@
 
 [Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
 
+<img src="assets/banner.svg" alt="Hybrid Search RAG: OCR and split, dense FastEmbed plus Chroma retrieval, sparse BM25 retrieval, merged by reciprocal-rank fusion." width="900">
+
 </div>
 
 ## Features
