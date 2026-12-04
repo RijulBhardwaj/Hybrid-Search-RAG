@@ -1,101 +1,44 @@
-<div align="center">
+# DocChat: cited answers over your own PDFs
 
-<table>
-<tr>
-<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon purple octopus librarian in glasses holding two magnifying glasses over a stack of books."></td>
-<td>
-<h1>Hybrid Search RAG</h1>
-<b>Retrieval-augmented generation that fuses dense vector search</b><br>
-<b>with sparse BM25 keyword search.</b>
-</td>
-</tr>
-</table>
+Ask questions about PDFs and get the exact passages (with page numbers and scores) that answer them. Add an LLM key and you also get a grounded answer with inline `[page]` citations and an explicit "I don't know" when the documents do not cover the question.
 
-<p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.10+">
-<img src="https://img.shields.io/badge/RETRIEVAL-DENSE_%2B_BM25-8B5CF6?style=for-the-badge&labelColor=0D1117" alt="RETRIEVAL: DENSE + BM25">
-<a href="#results"><img src="https://img.shields.io/badge/VERIFIED-2026--12--03-16A34A?style=for-the-badge&labelColor=0D1117" alt="VERIFIED: 2026-12-03"></a>
-<img src="https://img.shields.io/badge/STACK-LLAMAINDEX_%2B_CHROMA-7C3AED?style=for-the-badge&labelColor=0D1117" alt="STACK: LLAMAINDEX + CHROMA">
-</p>
-<p align="center">
-<img src="https://img.shields.io/badge/LlamaIndex-7C3AED?style=flat" alt="LlamaIndex">
-<img src="https://img.shields.io/badge/Chroma-FF6446?style=flat" alt="Chroma">
-<img src="https://img.shields.io/badge/FastEmbed-2563EB?style=flat" alt="FastEmbed">
-<img src="https://img.shields.io/badge/BM25-0F766E?style=flat" alt="BM25">
-<img src="https://img.shields.io/badge/PyMuPDF-475569?style=flat" alt="PyMuPDF">
-<img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="Hugging Face">
-</p>
-<!-- LIVE_DEMO -->
-
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+hybrid_search.py+%22how+much+sodium+per+day%22" alt="Animated terminal line typing: python hybrid_search.py "how much sodium per day"">
-
-<img src="assets/story.svg" width="100%" alt="Comic strip: an octopus librarian worries that keyword search misses meaning and vectors miss exact words, fuses both with LlamaIndex, and the sodium query ranks the salt passage first.">
-
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
-
-<img src="assets/banner.svg" alt="Hybrid Search RAG: OCR and split, dense FastEmbed plus Chroma retrieval, sparse BM25 retrieval, merged by reciprocal-rank fusion." width="900">
-
-</div>
-
-## 📰 News
-
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: Working hybrid retrieval script, README polish and notebook fixes (PR #1).
-- **2024-08-19**: Repository created with the notebook and first uploads.
-
+**For:** anyone who needs to find things in reports, manuals or papers and wants to verify the source, not trust a black box.
 
 ## Features
+- Upload PDFs plus a bundled sample (`data/HealthyHeart.pdf`, a 12-page scanned Healthline article).
+- Text extraction with `pypdf`; pages with no text layer fall back to OCR via RapidOCR (onnxruntime, pip-only, works on Python 3.13). OCR is slow (~1.5 s/page on CPU) and optional: if the packages are missing the app skips OCR and says "no text found".
+- Overlapping word-window chunking (size and overlap adjustable).
+- Hybrid retrieval: BM25 (`rank_bm25`) + dense embeddings (`BAAI/bge-small-en-v1.5` through fastembed/onnx, CPU, downloaded from huggingface.co on first use), fused with weighted Reciprocal Rank Fusion (k=60) and a dense-weight slider. Retrieved chunks show page, RRF score and each retriever's rank. **No API key needed for this part.**
+- With a key (Anthropic default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`; or OpenAI): answers use only the retrieved passages, cite `[page]`, and say "I don't know based on the provided documents." when context is insufficient.
+- Evaluation tab: hit@1/3/5 and MRR for BM25-only vs dense-only vs hybrid, computed live.
 
-- Indexes a document into Chroma using FastEmbed `BAAI/bge-small-en-v1.5` embeddings (local, no API key)
-- **True hybrid retrieval**: dense Chroma search and sparse BM25, merged by reciprocal-rank fusion (`QueryFusionRetriever`)
-- Optional answer generation with `HuggingFaceH4/zephyr-7b-alpha` through the Hugging Face Inference API (notebook only)
-- `hybrid_search.py`: runnable retrieval-only demo, no LLM and no key
-- `ocr_pdf.py`: OCRs the bundled scanned PDF (`rapidocr-onnxruntime` + PyMuPDF), because it has no text layer
+## Results (measured)
+Source: 15 questions I wrote by hand from the sample PDF's OCR text (`data/eval_qa.json`; gold = page(s) containing the answer), 25 chunks (120 words, 30 overlap), hybrid dense weight 0.5. Hit means a top-k chunk lies on a gold page; MRR over top 10 chunks.
 
-## Architecture
+| method | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| BM25 only | 0.933 | 1.000 | 1.000 | 0.967 |
+| Dense only | 0.867 | 1.000 | 1.000 | 0.922 |
+| Hybrid (RRF) | 0.867 | 1.000 | 1.000 | 0.933 |
 
-```mermaid
-flowchart LR
-  P[HealthyHeart.pdf scanned] -->|ocr_pdf.py| T[data/HealthyHeart.txt]
-  T --> N[SentenceSplitter nodes]
-  N --> E[FastEmbed bge-small] --> C[(Chroma)]
-  N --> B[BM25 index]
-  Q[Query] --> C
-  Q --> B
-  C --> F[Reciprocal rank fusion]
-  B --> F
-  F --> L[HF Inference LLM, notebook]
-  L --> A[Answer]
+Honest reading: the corpus is tiny (12 pages, 25 chunks) and the questions are fairly direct, so everything saturates at hit@3. Differences of one question (1/15) are not significant. In this run hybrid did **not** beat BM25. Hybrid should help more on larger corpora and paraphrased queries; this benchmark cannot show that.
+
+## How it works
+`docchat/extract.py` (pypdf + OCR) -> `chunking.py` -> `retrieval.py` (BM25 + embeddings + RRF) -> `llm.py` (prompt, citations, provider calls) ; `evaluation.py` computes the metrics ; `streamlit_app.py` is a thin UI. The OCR text of the sample is cached in `data/HealthyHeart.pages.json` so the demo starts fast.
+
+## Limitations
+- Page-level gold labels only; no answer-faithfulness evaluation of LLM output.
+- Dense model is English-focused; first run downloads ~130 MB.
+- OCR quality is imperfect (e.g. "2o0" for "200"); OCR of large uploads is slow on CPU.
+- The sample PDF is a third-party article included for demonstration.
+
+## Run locally
 ```
-
-Note: LlamaIndex's Chroma store supports only default (dense) and MMR query modes. In the original notebook, `vector_store_query_mode="hybrid"` therefore returned exactly the dense results; I verified it returns the same hits and scores as the default mode. The notebook now uses explicit BM25 fusion instead.
-
-## Tech stack
-
-LlamaIndex (`llama-index-core` 0.14), `llama-index-embeddings-fastembed`, `llama-index-vector-stores-chroma`, `llama-index-retrievers-bm25`, `llama-index-llms-huggingface-api`, ChromaDB, PyMuPDF, RapidOCR.
-
-## Quickstart
-
-```bash
-git clone https://github.com/RijulBhardwaj/Hybrid-Search-RAG.git
-cd Hybrid-Search-RAG
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python ocr_pdf.py                                   # once: creates data/HealthyHeart.txt (gitignored)
-python hybrid_search.py "how much sodium per day"   # retrieval only, no key needed
+streamlit run streamlit_app.py
+python -m pytest -q
 ```
+Optionally set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (env var or `.streamlit/secrets.toml`) or paste the key in the sidebar. Keys are never stored.
 
-For generated answers open `Hybrid Rag.ipynb` and provide a Hugging Face token (see `.env.example`). The first run downloads the embedding model (about 130 MB).
-
-## Results
-
-Verified on 2026-12-03 (Python 3.12, llama-index-core 0.14.26): `hybrid_search.py` OCRs the 12-page PDF (about 600 to 1,700 characters per page), builds the index and returns three fused hits for each query tried ("what causes heart attacks", "how much sodium per day"). The sodium query ranks the salt-intake passage first. No retrieval-quality benchmark has been run, and the LLM answer cells have not been re-run (the hosted model's availability is unchecked).
-
-## Roadmap
-
-- Evaluate hybrid vs dense-only on a labelled question set
-- Swap the Inference API model for one that is currently served, or a local model
-- Gradio/Streamlit demo with a user-supplied token
-
-> The sample PDF is a third-party article (Healthline); keep it only if you are comfortable with that, and consider replacing it with your own document. No licence file is present yet.
+## Deploy
+share.streamlit.io, main file `streamlit_app.py`, Python 3.13. Add the key as a secret if you want a default.
