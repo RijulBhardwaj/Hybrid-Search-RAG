@@ -4,31 +4,48 @@ Ask questions about PDFs and get the exact passages (with page numbers and score
 
 **For:** anyone who needs to find things in reports, manuals or papers and wants to verify the source, not trust a black box.
 
+## Who it's for / business value
+Analysts, paralegals, compliance and research staff who search several similar reports or manuals (e.g. three guides that all mention "fish", "salt" and "walking" with different numbers) and must be able to show **which document and page** an answer came from. Value: finds the right passage when documents overlap, flags answer sentences that the cited text does not support, and works without any API key for the retrieval part.
+
 ## Features
-- Upload PDFs plus a bundled sample (`data/HealthyHeart.pdf`, a 12-page scanned Healthline article).
-- Text extraction with `pypdf`; pages with no text layer fall back to OCR via RapidOCR (onnxruntime, pip-only, works on Python 3.13). OCR is slow (~1.5 s/page on CPU) and optional: if the packages are missing the app skips OCR and says "no text found".
-- Overlapping word-window chunking (size and overlap adjustable).
-- Hybrid retrieval: BM25 (`rank_bm25`) + dense embeddings (`BAAI/bge-small-en-v1.5` through fastembed/onnx, CPU, downloaded from huggingface.co on first use), fused with weighted Reciprocal Rank Fusion (k=60) and a dense-weight slider. Retrieved chunks show page, RRF score and each retriever's rank. **No API key needed for this part.**
-- With a key (Anthropic default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`; or OpenAI): answers use only the retrieved passages, cite `[page]`, and say "I don't know based on the provided documents." when context is insufficient.
-- Evaluation tab: hit@1/3/5 and MRR for BM25-only vs dense-only vs hybrid, computed live.
+- Upload PDFs plus a bundled sample (`data/HealthyHeart.pdf`, a 12-page scanned Healthline article). `pypdf` text layer, with RapidOCR fallback for scanned pages (slow, optional).
+- Overlapping word-window chunking (size and overlap adjustable); multiple documents are indexed together and cited as `doc, page`.
+- Hybrid retrieval: BM25 + dense (`BAAI/bge-small-en-v1.5`, fastembed/onnx, CPU) fused with weighted RRF (k=60).
+- **Contextual chunk headers** (new): `"<doc> (page N): "` is prefixed to each chunk for BM25 and embeddings only (shown text unchanged), so questions that name a document find it.
+- **Cross-encoder reranker** (new): top-20 hybrid candidates are re-scored by `Xenova/ms-marco-MiniLM-L-6-v2` (~80 MB onnx, CPU). `bge-reranker-base` is ~1 GB on disk and was not used because of the 1 GB RAM target.
+- **Persistent embedding cache** (new): chunk embeddings are stored per text hash in `~/.cache/docchat` (override with `DOCCHAT_CACHE`), so restarts and re-chunking skip recomputation.
+- **Faithfulness check** (new): each sentence of an LLM answer is checked for valid `[page]` citations and for how many of its content words (numbers included) occur in the cited passages; unsupported / uncited / bad-citation sentences are flagged. Deterministic and lexical: it catches invented numbers and citations, not subtle paraphrase contradictions. No extra LLM call.
+- With a key (Anthropic default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`; or OpenAI) answers use only the retrieved passages and say "I don't know based on the provided documents." when context is insufficient.
+- Evaluation tab: easy (E2E-screenshotted) and hard question sets, per-question-type breakdown, with and without reranker.
 
 ## Results (measured)
-Source: 15 questions I wrote by hand from the sample PDF's OCR text (`data/eval_qa.json`; gold = page(s) containing the answer), 25 chunks (120 words, 30 overlap), hybrid dense weight 0.5. Hit means a top-k chunk lies on a gold page; MRR over top 10 chunks.
+Reproduce with `python scripts/benchmark.py`. Chunks: 120 words, 30 overlap, dense weight 0.5, MRR over the top 10. Hit means a top-k chunk is on a gold page of the gold document.
 
-| method | hit@1 | hit@3 | hit@5 | MRR |
+**Hard set**: `data/eval_hard.json`, 48 hand-written questions (15 direct, 15 paraphrased with low word overlap, 18 distractor-confusable) over the sample PDF plus 3 synthetic distractor documents (`data/distractor_docs.json`, written for this repo, 37 chunks total) that cover the same topics with different numbers. Gold labels were assigned by me; with 48 questions one question is ~2 points, so differences below ~4 points are noise.
+
+| pipeline (hard set) | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| BM25 only | 0.933 | 1.000 | 1.000 | 0.967 |
-| Dense only | 0.867 | 1.000 | 1.000 | 0.922 |
-| Hybrid (RRF) | 0.867 | 1.000 | 1.000 | 0.933 |
+| BM25 | 0.750 | 0.917 | 0.958 | 0.825 |
+| Dense | 0.771 | 0.917 | 0.979 | 0.846 |
+| Hybrid (before this upgrade) | 0.771 | 0.917 | 0.958 | 0.846 |
+| Hybrid + headers | 0.812 | 0.917 | 0.958 | 0.869 |
+| Hybrid + reranker | 0.812 | 0.979 | 1.000 | 0.884 |
+| **Hybrid + headers + reranker (default)** | **0.854** | **0.979** | **1.000** | **0.908** |
 
-Honest reading: the corpus is tiny (12 pages, 25 chunks) and the questions are fairly direct, so everything saturates at hit@3. Differences of one question (1/15) are not significant. In this run hybrid did **not** beat BM25. Hybrid should help more on larger corpora and paraphrased queries; this benchmark cannot show that.
+Per type, hybrid MRR before -> after (headers + reranker): direct 0.889 -> 0.911, paraphrase 0.763 -> 0.839, distractor 0.880 -> 0.963. The paraphrase set is the hardest for lexical matching (BM25 MRR 0.628-0.640).
 
-## How it works
-`docchat/extract.py` (pypdf + OCR) -> `chunking.py` -> `retrieval.py` (BM25 + embeddings + RRF) -> `llm.py` (prompt, citations, provider calls) ; `evaluation.py` computes the metrics ; `streamlit_app.py` is a thin UI. The OCR text of the sample is cached in `data/HealthyHeart.pages.json` so the demo starts fast.
+**Easy set**: `data/eval_qa.json`, the original 15 direct questions on the sample PDF only (25 chunks). Everything saturates at hit@3 = 1.000; hit@1 / MRR: hybrid 0.867 / 0.933 -> hybrid + rerank 0.933 / 0.967 (a one-question difference, not significant). This is why the hard set was added.
+
+**Cold start** (this machine, 37 chunks, embedding model already downloaded, shared CPU): building the index took 19.3 s without cache hits vs 0.01 s with a warm persistent cache (embedding step only; model load and BM25 are not included). Streamlit Cloud disks are ephemeral, so the cache helps within a container's lifetime.
+
+## ## How it works
+`docchat/extract.py` (pypdf + OCR) -> `chunking.py` -> `retrieval.py` (headers, BM25 + embeddings + RRF, cross-encoder rerank; `cache.py` persists embeddings) -> `llm.py` (prompt, provider calls) -> `faithfulness.py` (citation/support check) ; `evaluation.py` computes the metrics ; `streamlit_app.py` is a thin UI. The OCR text of the sample is cached in `data/HealthyHeart.pages.json` so the demo starts fast.
 
 ## Limitations
-- Page-level gold labels only; no answer-faithfulness evaluation of LLM output.
-- Dense model is English-focused; first run downloads ~130 MB.
+- Page-level gold labels only. The faithfulness check is lexical and was unit-tested, not benchmarked against human judgements; it was not run against a live LLM here (no key).
+- The hard set is small (48 q) and its distractor documents are synthetic, so absolute numbers are not a claim about real-world corpora.
+- Page-image citations (rendering the cited region) are not implemented.
+- Dense model is English-focused; first run downloads ~130 MB (+ ~80 MB reranker).
 - OCR quality is imperfect (e.g. "2o0" for "200"); OCR of large uploads is slow on CPU.
 - The sample PDF is a third-party article included for demonstration.
 
@@ -36,9 +53,11 @@ Honest reading: the corpus is tiny (12 pages, 25 chunks) and the questions are f
 ```
 pip install -r requirements.txt
 streamlit run streamlit_app.py
-python -m pytest -q
+python -m pytest -q          # offline: embedder, reranker and LLM are mocked
+ruff check .
+python scripts/benchmark.py  # reproduces the tables (downloads models)
 ```
 Optionally set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (env var or `.streamlit/secrets.toml`) or paste the key in the sidebar. Keys are never stored.
 
 ## Deploy
-share.streamlit.io, main file `streamlit_app.py`, Python 3.13. Add the key as a secret if you want a default.
+share.streamlit.io: repository `hybrid-search-rag`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap. CI: `.github/workflows/ci.yml` runs ruff, bandit, pip-audit and pytest on Python 3.13.

@@ -1,0 +1,7 @@
+line-length = 110
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+"streamlit_app.py" = ["E501"]  # long UI strings
+"tests/*" = ["E501"]

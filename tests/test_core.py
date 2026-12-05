@@ -1,10 +1,10 @@
 import pytest
+from conftest import HashEmbedder
 
 from docchat import llm
-from docchat.chunking import Chunk, chunk_document, chunk_words, tokenize
+from docchat.chunking import chunk_document, chunk_words, tokenize
 from docchat.evaluation import evaluate
 from docchat.retrieval import HybridIndex, rrf_fuse
-from conftest import HashEmbedder
 
 DOCS = {
     "a.pdf": [
@@ -15,7 +15,7 @@ DOCS = {
 }
 
 
-def make_index(embedder=HashEmbedder()):
+def make_index(embedder=HashEmbedder()):  # noqa: B008
     chunks = []
     for n, p in DOCS.items():
         chunks += chunk_document(n, p, 50, 10, len(chunks))

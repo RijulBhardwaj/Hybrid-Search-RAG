@@ -40,7 +40,10 @@ def chunk_document(doc: str, pages: list[str], size: int = 120, overlap: int = 3
 
 
 _TOKEN = re.compile(r"[a-z0-9]+")
-STOP = frozenset("a an the of and or to in on for is are was were be it its that this with as by at from what how do does can i you your".split())
+STOP = frozenset(
+    ("a an the of and or to in on for is are was were be it its that this with as by at from what how do "
+     "does can i you your").split()
+)
 
 
 def tokenize(text: str) -> list[str]:
