@@ -57,3 +57,15 @@ def test_evaluation_easy_set():
     at.tabs[1].radio[0].set_value("Easy (15 q, 1 doc)")
     at.tabs[1].button[0].click().run()
     assert not at.exception and len(at.dataframe) == 1
+
+
+def test_page_image_toggle_renders(monkeypatch):
+    from PIL import Image
+
+    from docchat import pageimage
+    monkeypatch.setattr(pageimage, "cited_page_image", lambda *a, **k: (Image.new("RGB", (50, 50)), "ocr"))
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.text_input[0].set_value("How often should I eat fish?").run()
+    at.toggle[0].set_value(True).run()
+    assert not at.exception
+    assert len(at.image) == 1

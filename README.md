@@ -15,6 +15,7 @@ Analysts, paralegals, compliance and research staff who search several similar r
 - **Cross-encoder reranker** (new): top-20 hybrid candidates are re-scored by `Xenova/ms-marco-MiniLM-L-6-v2` (~80 MB onnx, CPU). `bge-reranker-base` is ~1 GB on disk and was not used because of the 1 GB RAM target.
 - **Persistent embedding cache** (new): chunk embeddings are stored per text hash in `~/.cache/docchat` (override with `DOCCHAT_CACHE`), so restarts and re-chunking skip recomputation.
 - **Faithfulness check** (new): each sentence of an LLM answer is checked for valid `[page]` citations and for how many of its content words (numbers included) occur in the cited passages; unsupported / uncited / bad-citation sentences are flagged. Deterministic and lexical: it catches invented numbers and citations, not subtle paraphrase contradictions. No extra LLM call.
+- **Page-image citations** (new): toggle under each retrieved passage renders the cited PDF page (pypdfium2) with a highlight box. Boxes come from the PDF text layer when present; for scanned pages from RapidOCR line boxes (approximate, ~1.5 s/page, cached); if neither locates the text the plain page is shown.
 - With a key (Anthropic default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`; or OpenAI) answers use only the retrieved passages and say "I don't know based on the provided documents." when context is insufficient.
 - Evaluation tab: easy (E2E-screenshotted) and hard question sets, per-question-type breakdown, with and without reranker.
 
@@ -44,7 +45,7 @@ Per type, hybrid MRR before -> after (headers + reranker): direct 0.889 -> 0.911
 ## Limitations
 - Page-level gold labels only. The faithfulness check is lexical and was unit-tested, not benchmarked against human judgements; it was not run against a live LLM here (no key).
 - The hard set is small (48 q) and its distractor documents are synthetic, so absolute numbers are not a claim about real-world corpora.
-- Page-image citations (rendering the cited region) are not implemented.
+- Page-image highlights are approximate: OCR-based boxes mark lines whose words overlap the chunk; the highlight was checked visually on the sample, not benchmarked. Answer quality (not just retrieval) was not evaluated.
 - Dense model is English-focused; first run downloads ~130 MB (+ ~80 MB reranker).
 - OCR quality is imperfect (e.g. "2o0" for "200"); OCR of large uploads is slow on CPU.
 - The sample PDF is a third-party article included for demonstration.

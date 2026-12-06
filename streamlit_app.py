@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-from docchat import extract, faithfulness, llm, service
+from docchat import extract, faithfulness, llm, pageimage, service
 from docchat.evaluation import evaluate, load_qa
 
 st.set_page_config(page_title="DocChat", page_icon=":books:", layout="wide")
@@ -45,8 +45,10 @@ with st.sidebar:
 
 # ---------------- load docs ----------------
 docs: dict[str, list[str]] = {}
+pdf_bytes: dict[str, bytes] = {}
 if use_sample:
     docs[service.SAMPLE_NAME] = service.sample_pages()
+    pdf_bytes[service.SAMPLE_NAME] = service.SAMPLE_PDF.read_bytes()
 
 
 @st.cache_data(show_spinner="Extracting text...")
@@ -57,12 +59,18 @@ def _extract(name: str, data: bytes, ocr: bool):
 for up in uploads or []:
     pages, n_ocr = _extract(up.name, up.getvalue(), use_ocr)
     docs[up.name] = pages
+    pdf_bytes[up.name] = up.getvalue()
     msg = f"{up.name}: {len(pages)} pages, {sum(bool(p) for p in pages)} with text"
     if n_ocr:
         msg += f" ({n_ocr} OCR'd)"
     if not any(pages):
         msg += " - no text found" + ("" if ocr_ok else " (OCR unavailable)")
     st.sidebar.caption(msg)
+
+
+@st.cache_data(show_spinner="Rendering page...", max_entries=32)
+def _page_image(name: str, data: bytes, page: int, chunk_text: str):
+    return pageimage.cited_page_image(data, page, chunk_text)
 
 
 @st.cache_resource(show_spinner="Building index (first run downloads the embedding model)...")
@@ -116,6 +124,16 @@ with tab_ask:
                 with st.expander(f"{i}. {h.chunk.doc} - page {h.chunk.page} - {label} {h.score:.4f}", expanded=i <= 3):
                     st.write(h.chunk.text)
                     st.caption(f"First-stage BM25 rank: {h.bm25_rank} | dense rank: {h.dense_rank}")
+                    if h.chunk.doc in pdf_bytes and st.toggle(
+                            "Show page image with highlight", key=f"img{i}_{h.chunk.id}"):
+                        try:
+                            img, how = _page_image(h.chunk.doc, pdf_bytes[h.chunk.doc], h.chunk.page, h.chunk.text)
+                            st.image(img, caption=f"{h.chunk.doc}, page {h.chunk.page} - "
+                                     + {"text-layer": "highlight from PDF text layer",
+                                        "ocr": "highlight from OCR line boxes (approximate)",
+                                        "none": "cited text not located; plain page render"}[how])
+                        except Exception as e:
+                            st.warning(f"Could not render page: {type(e).__name__}: {e}")
 
 with tab_eval:
     st.markdown(
