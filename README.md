@@ -1,5 +1,7 @@
 # DocChat: cited answers over your own PDFs
 
+**Live app:** [https://prmlwjhlwgt2f7vbprpw3g.streamlit.app/](https://prmlwjhlwgt2f7vbprpw3g.streamlit.app/)
+
 Ask questions about PDFs and get the exact passages (with page numbers and scores) that answer them. Add an LLM key and you also get a grounded answer with inline `[page]` citations and an explicit "I don't know" when the documents do not cover the question.
 
 [![CI](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
