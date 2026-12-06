@@ -7,7 +7,7 @@ import streamlit as st
 from docchat import extract, faithfulness, llm, pageimage, service
 from docchat.evaluation import evaluate, load_qa
 
-st.set_page_config(page_title="DocChat", page_icon=":books:", layout="wide")
+st.set_page_config(page_title="DocChat", page_icon=":material/menu_book:", layout="wide")
 st.title("DocChat")
 st.caption("Ask questions over your own PDFs. Hybrid retrieval (BM25 + dense, RRF fusion) works without any API key; "
            "a key adds grounded answers with [page] citations.")
