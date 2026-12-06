@@ -2,6 +2,19 @@
 
 Ask questions about PDFs and get the exact passages (with page numbers and scores) that answer them. Add an LLM key and you also get a grounded answer with inline `[page]` citations and an explicit "I don't know" when the documents do not cover the question.
 
+[![CI](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+## Screenshots
+![Ask tab: retrieved passages with page numbers and scores (no API key)](docs/screenshots/ask.png)
+![Evaluation tab: hard question set, per-method MRR and hit@k](docs/screenshots/evaluation.png)
+
+## Quick start
+```
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+# open http://localhost:8501, ask a question about the bundled sample PDF or upload your own
+```
+
 **For:** anyone who needs to find things in reports, manuals or papers and wants to verify the source, not trust a black box.
 
 ## Who it's for / business value
@@ -39,7 +52,7 @@ Per type, hybrid MRR before -> after (headers + reranker): direct 0.889 -> 0.911
 
 **Cold start** (this machine, 37 chunks, embedding model already downloaded, shared CPU): building the index took 19.3 s without cache hits vs 0.01 s with a warm persistent cache (embedding step only; model load and BM25 are not included). Streamlit Cloud disks are ephemeral, so the cache helps within a container's lifetime.
 
-## ## How it works
+## How it works
 `docchat/extract.py` (pypdf + OCR) -> `chunking.py` -> `retrieval.py` (headers, BM25 + embeddings + RRF, cross-encoder rerank; `cache.py` persists embeddings) -> `llm.py` (prompt, provider calls) -> `faithfulness.py` (citation/support check) ; `evaluation.py` computes the metrics ; `streamlit_app.py` is a thin UI. The OCR text of the sample is cached in `data/HealthyHeart.pages.json` so the demo starts fast.
 
 ## Limitations
@@ -49,6 +62,9 @@ Per type, hybrid MRR before -> after (headers + reranker): direct 0.889 -> 0.911
 - Dense model is English-focused; first run downloads ~130 MB (+ ~80 MB reranker).
 - OCR quality is imperfect (e.g. "2o0" for "200"); OCR of large uploads is slow on CPU.
 - The sample PDF is a third-party article included for demonstration.
+
+## Tests
+`python -m pytest -q` (36 tests, all offline: embedder, reranker and LLM are mocked) and `ruff check .`; both run in CI.
 
 ## Run locally
 ```
@@ -61,4 +77,7 @@ python scripts/benchmark.py  # reproduces the tables (downloads models)
 Optionally set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (env var or `.streamlit/secrets.toml`) or paste the key in the sidebar. Keys are never stored.
 
 ## Deploy
-share.streamlit.io: repository `hybrid-search-rag`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap. CI: `.github/workflows/ci.yml` runs ruff, bandit, pip-audit and pytest on Python 3.13.
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py) (one tap). Manual: share.streamlit.io: repository `hybrid-search-rag`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap. CI: `.github/workflows/ci.yml` runs ruff, bandit, pip-audit and pytest on Python 3.13.
+
+## Data & licences
+The sample PDF `data/HealthyHeart.pdf` is a third-party Healthline article included for demonstration only. `data/distractor_docs.json` and the evaluation question sets were written for this repo. Models (`BAAI/bge-small-en-v1.5`, `Xenova/ms-marco-MiniLM-L-6-v2`) are downloaded at runtime under their own licences. Uploaded PDFs stay in your session.
