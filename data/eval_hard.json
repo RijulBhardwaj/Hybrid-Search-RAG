@@ -1,0 +1,388 @@
+[
+ {
+  "q": "What is the most important lifestyle change for heart health?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   1
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Which fats are recommended instead of saturated fat?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "How often should I eat fish according to the AHA?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   2
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Which nutrient in oats, beans and apples can lower bad cholesterol?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   2
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "What is the recommended limit for saturated fat as a share of daily calories?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "How many cups of tea per day may lower heart attack risk?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Why is sitting for long periods bad for me?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   4
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "What is interval training and why does it burn more calories?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   4
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "How many calories per hour can dancing burn?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Can sexual activity affect blood pressure and heart disease risk?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "How long should a daily walk be for best physical and mental health?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Which hobbies such as knitting help relieve stress?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   6
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Which health numbers should I keep in check and monitor?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   6,
+   7
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "Do pets provide health benefits for heart disease patients?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   7
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "What compounds in dark chocolate reduce inflammation?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "direct"
+ },
+ {
+  "q": "What single habit change matters most for protecting my cardiovascular system?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   1
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Which kinds of oils and foods can replace butter and fatty meat?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "What weekly seafood intake does the heart association suggest?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   2
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "What type of dietary roughage found in barley and pears helps reduce LDL?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   2
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "What share of my energy intake may harmful animal fats make up at most?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Does drinking green or black brew daily protect against coronary events?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Can a desk job shorten my life even if I am slim?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   4
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Alternating short vigorous bursts with easy effort increases energy expenditure, true?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   4
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "How much energy does a dance session use up per hour?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Is intimacy linked to lower cardiovascular risk?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "A half hour stroll each day benefits which aspects of wellbeing?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Crafts like sewing and crocheting help me unwind how?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   6
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Which clinical measurements should I track such as glucose and triglycerides?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   6,
+   7
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Can owning a cat or dog help recovery after cardiac illness?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   7
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "Which cocoa-based treat has flavonoids that calm inflammation?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "paraphrase"
+ },
+ {
+  "q": "How many times a week should fatty fish be eaten according to the Mediterranean guide?",
+  "doc": "MediterraneanDietGuide.pdf",
+  "pages": [
+   2
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "What is the daily sodium ceiling in the Mediterranean eating guide?",
+  "doc": "MediterraneanDietGuide.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "What do cooks use instead of salt for flavour in Mediterranean cooking?",
+  "doc": "MediterraneanDietGuide.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which nuts are suggested as a Mediterranean snack?",
+  "doc": "MediterraneanDietGuide.pdf",
+  "pages": [
+   4
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "How often should office staff take a stand-up break?",
+  "doc": "WorkplaceWellnessHandbook.pdf",
+  "pages": [
+   1
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "How many calories per hour does dancing burn according to the workplace handbook?",
+  "doc": "WorkplaceWellnessHandbook.pdf",
+  "pages": [
+   2
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "What waist circumference signals excess abdominal fat in women?",
+  "doc": "WorkplaceWellnessHandbook.pdf",
+  "pages": [
+   4
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which day of the week does the visiting therapy dog come to the office?",
+  "doc": "WorkplaceWellnessHandbook.pdf",
+  "pages": [
+   4
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "What is the normal blood pressure reading in millimetres of mercury?",
+  "doc": "BloodPressureFactsheet.pdf",
+  "pages": [
+   1
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which common side effect do ACE inhibitors cause?",
+  "doc": "BloodPressureFactsheet.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "How many minutes of aerobic exercise a week does the factsheet advise for hypertension?",
+  "doc": "BloodPressureFactsheet.pdf",
+  "pages": [
+   2
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "How often are follow-up visits scheduled until blood pressure is controlled?",
+  "doc": "BloodPressureFactsheet.pdf",
+  "pages": [
+   4
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which AHA recommendation says to eat fish at least twice a week?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   2
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "What does the Healthline article say about the saturated fat limit of 7 percent of calories?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which article says dancing can burn 200 calories or more per hour?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "According to the Healthline tips, how many cups of tea lower heart attack risk?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which article suggests a salt substitute such as Dash for people with heart failure?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   3
+  ],
+  "type": "distractor"
+ },
+ {
+  "q": "Which source mentions a five-minute walk to clear your head and lower stress?",
+  "doc": "HealthyHeart.pdf",
+  "pages": [
+   5
+  ],
+  "type": "distractor"
+ }
+]

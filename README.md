@@ -1,101 +1,120 @@
-<div align="center">
+# DocChat: cited answers over your own PDFs
 
-<table>
-<tr>
-<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon purple octopus librarian in glasses holding two magnifying glasses over a stack of books."></td>
-<td>
-<h1>Hybrid Search RAG</h1>
-<b>Retrieval-augmented generation that fuses dense vector search</b><br>
-<b>with sparse BM25 keyword search.</b>
-</td>
-</tr>
-</table>
+**Live app:** [https://prmlwjhlwgt2f7vbprpw3g.streamlit.app/](https://prmlwjhlwgt2f7vbprpw3g.streamlit.app/)
 
-<p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.10+">
-<img src="https://img.shields.io/badge/RETRIEVAL-DENSE_%2B_BM25-8B5CF6?style=for-the-badge&labelColor=0D1117" alt="RETRIEVAL: DENSE + BM25">
-<a href="#results"><img src="https://img.shields.io/badge/VERIFIED-2026--12--03-16A34A?style=for-the-badge&labelColor=0D1117" alt="VERIFIED: 2026-12-03"></a>
-<img src="https://img.shields.io/badge/STACK-LLAMAINDEX_%2B_CHROMA-7C3AED?style=for-the-badge&labelColor=0D1117" alt="STACK: LLAMAINDEX + CHROMA">
-</p>
-<p align="center">
-<img src="https://img.shields.io/badge/LlamaIndex-7C3AED?style=flat" alt="LlamaIndex">
-<img src="https://img.shields.io/badge/Chroma-FF6446?style=flat" alt="Chroma">
-<img src="https://img.shields.io/badge/FastEmbed-2563EB?style=flat" alt="FastEmbed">
-<img src="https://img.shields.io/badge/BM25-0F766E?style=flat" alt="BM25">
-<img src="https://img.shields.io/badge/PyMuPDF-475569?style=flat" alt="PyMuPDF">
-<img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="Hugging Face">
-</p>
-<!-- LIVE_DEMO -->
+Ask questions about PDFs and get the exact passages (with page numbers and scores) that answer them. Add an LLM key and you also get a grounded answer with inline `[page]` citations and an explicit "I don't know" when the documents do not cover the question.
 
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+hybrid_search.py+%22how+much+sodium+per+day%22" alt="Animated terminal line typing: python hybrid_search.py "how much sodium per day"">
+[![CI](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
-<img src="assets/story.svg" width="100%" alt="Comic strip: an octopus librarian worries that keyword search misses meaning and vectors miss exact words, fuses both with LlamaIndex, and the sodium query ranks the salt passage first.">
+## Screenshots
 
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
+![Ask tab: retrieved passages with page numbers and scores (no API key)](docs/screenshots/ask.png)
 
-<img src="assets/banner.svg" alt="Hybrid Search RAG: OCR and split, dense FastEmbed plus Chroma retrieval, sparse BM25 retrieval, merged by reciprocal-rank fusion." width="900">
-
-</div>
-
-## 📰 News
-
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: Working hybrid retrieval script, README polish and notebook fixes (PR #1).
-- **2024-08-19**: Repository created with the notebook and first uploads.
-
+![Evaluation tab: hard question set, per-method MRR and hit@k](docs/screenshots/evaluation.png)
 
 ## Features
 
-- Indexes a document into Chroma using FastEmbed `BAAI/bge-small-en-v1.5` embeddings (local, no API key)
-- **True hybrid retrieval**: dense Chroma search and sparse BM25, merged by reciprocal-rank fusion (`QueryFusionRetriever`)
-- Optional answer generation with `HuggingFaceH4/zephyr-7b-alpha` through the Hugging Face Inference API (notebook only)
-- `hybrid_search.py`: runnable retrieval-only demo, no LLM and no key
-- `ocr_pdf.py`: OCRs the bundled scanned PDF (`rapidocr-onnxruntime` + PyMuPDF), because it has no text layer
+- Upload PDFs plus a bundled sample (`data/HealthyHeart.pdf`, a 12-page scanned Healthline article). `pypdf` text layer, with RapidOCR fallback for scanned pages (slow, optional).
+- Overlapping word-window chunking (size and overlap adjustable); multiple documents are indexed together and cited as `doc, page`.
+- Hybrid retrieval: BM25 + dense (`BAAI/bge-small-en-v1.5`, fastembed/onnx, CPU) fused with weighted RRF (k=60).
+- **Contextual chunk headers**: `"<doc> (page N): "` is prefixed to each chunk for BM25 and embeddings only (shown text unchanged), so questions that name a document find it.
+- **Cross-encoder reranker**: top-20 hybrid candidates are re-scored by `Xenova/ms-marco-MiniLM-L-6-v2` (~80 MB onnx, CPU). `bge-reranker-base` is ~1 GB on disk and was not used because of the 1 GB RAM target.
+- **Persistent embedding cache**: chunk embeddings are stored per text hash in `~/.cache/docchat` (override with `DOCCHAT_CACHE`), so restarts and re-chunking skip recomputation.
+- **Faithfulness check**: each sentence of an LLM answer is checked for valid `[page]` citations and for how many of its content words (numbers included) occur in the cited passages; unsupported / uncited / bad-citation sentences are flagged. Deterministic and lexical: it catches invented numbers and citations, not subtle paraphrase contradictions. No extra LLM call.
+- **Page-image citations**: toggle under each retrieved passage renders the cited PDF page (pypdfium2) with a highlight box. Boxes come from the PDF text layer when present; for scanned pages from RapidOCR line boxes (approximate, ~1.5 s/page, cached); if neither locates the text the plain page is shown.
+- With a key (Anthropic default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`; or OpenAI) answers use only the retrieved passages and say "I don't know based on the provided documents." when context is insufficient.
+- Evaluation tab: easy (E2E-screenshotted) and hard question sets, per-question-type breakdown, with and without reranker.
 
-## Architecture
+## Use cases
+
+- **Analysts, paralegals, compliance and research staff** who search several similar reports or manuals (for example three guides that all mention "fish", "salt" and "walking" with different numbers) and must show **which document and page** an answer came from.
+- **Verifying a source** rather than trusting a black box: every passage carries its page number and score, and an optional page image highlights the cited text.
+- **Retrieval-only use with no API key**: the search side works offline once the models are downloaded; an LLM key only adds the grounded answer.
+- **Auditing LLM answers**: the faithfulness check flags sentences whose citations or content words the cited text does not support.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  P[HealthyHeart.pdf scanned] -->|ocr_pdf.py| T[data/HealthyHeart.txt]
-  T --> N[SentenceSplitter nodes]
-  N --> E[FastEmbed bge-small] --> C[(Chroma)]
-  N --> B[BM25 index]
-  Q[Query] --> C
-  Q --> B
-  C --> F[Reciprocal rank fusion]
-  B --> F
-  F --> L[HF Inference LLM, notebook]
-  L --> A[Answer]
+  P["PDFs"] --> E["extract.py: pypdf and OCR"]
+  E --> C["chunking.py"]
+  C --> R["retrieval.py: BM25, embeddings, RRF, rerank"]
+  K["cache.py: embedding cache"] --> R
+  R --> L["llm.py: prompt and provider calls"]
+  L --> F["faithfulness.py: citation check"]
+  R --> I["pageimage.py: cited page render"]
+  S["service.py: load docs, build index"] --> R
+  U["streamlit_app.py: thin UI"] --> S
+  X["evaluation.py: metrics"] --> R
 ```
 
-Note: LlamaIndex's Chroma store supports only default (dense) and MMR query modes. In the original notebook, `vector_store_query_mode="hybrid"` therefore returned exactly the dense results; I verified it returns the same hits and scores as the default mode. The notebook now uses explicit BM25 fusion instead.
-
-## Tech stack
-
-LlamaIndex (`llama-index-core` 0.14), `llama-index-embeddings-fastembed`, `llama-index-vector-stores-chroma`, `llama-index-retrievers-bm25`, `llama-index-llms-huggingface-api`, ChromaDB, PyMuPDF, RapidOCR.
-
-## Quickstart
-
-```bash
-git clone https://github.com/RijulBhardwaj/Hybrid-Search-RAG.git
-cd Hybrid-Search-RAG
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python ocr_pdf.py                                   # once: creates data/HealthyHeart.txt (gitignored)
-python hybrid_search.py "how much sodium per day"   # retrieval only, no key needed
-```
-
-For generated answers open `Hybrid Rag.ipynb` and provide a Hugging Face token (see `.env.example`). The first run downloads the embedding model (about 130 MB).
+`docchat/extract.py` (pypdf + OCR) -> `chunking.py` -> `retrieval.py` (headers, BM25 + embeddings + RRF, cross-encoder rerank; `cache.py` persists embeddings) -> `llm.py` (prompt, provider calls) -> `faithfulness.py` (citation/support check). `service.py` loads documents, builds the index and locates the bundled sample data; `pageimage.py` renders the cited page with a highlight box; `evaluation.py` computes the metrics; `streamlit_app.py` is a thin UI. The OCR text of the sample is cached in `data/HealthyHeart.pages.json` so the demo starts fast.
 
 ## Results
 
-Verified on 2026-12-03 (Python 3.12, llama-index-core 0.14.26): `hybrid_search.py` OCRs the 12-page PDF (about 600 to 1,700 characters per page), builds the index and returns three fused hits for each query tried ("what causes heart attacks", "how much sodium per day"). The sodium query ranks the salt-intake passage first. No retrieval-quality benchmark has been run, and the LLM answer cells have not been re-run (the hosted model's availability is unchecked).
+Reproduce with `python scripts/benchmark.py`. Chunks: 120 words, 30 overlap, dense weight 0.5, MRR over the top 10. Hit means a top-k chunk is on a gold page of the gold document.
 
-## Roadmap
+**Hard set**: `data/eval_hard.json`, 48 hand-written questions (15 direct, 15 paraphrased with low word overlap, 18 distractor-confusable) over the sample PDF plus 3 synthetic distractor documents (`data/distractor_docs.json`, written for this repo, 37 chunks total) that cover the same topics with different numbers. Gold labels were assigned by me; with 48 questions one question is ~2 points, so differences below ~4 points are noise.
 
-- Evaluate hybrid vs dense-only on a labelled question set
-- Swap the Inference API model for one that is currently served, or a local model
-- Gradio/Streamlit demo with a user-supplied token
+| pipeline (hard set) | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| BM25 | 0.750 | 0.917 | 0.958 | 0.825 |
+| Dense | 0.771 | 0.917 | 0.979 | 0.846 |
+| Hybrid (before this upgrade) | 0.771 | 0.917 | 0.958 | 0.846 |
+| Hybrid + headers | 0.812 | 0.917 | 0.958 | 0.869 |
+| Hybrid + reranker | 0.812 | 0.979 | 1.000 | 0.884 |
+| **Hybrid + headers + reranker (default)** | **0.854** | **0.979** | **1.000** | **0.908** |
 
-> The sample PDF is a third-party article (Healthline); keep it only if you are comfortable with that, and consider replacing it with your own document. No licence file is present yet.
+Per type, hybrid MRR before -> after (headers + reranker): direct 0.889 -> 0.911, paraphrase 0.763 -> 0.839, distractor 0.880 -> 0.963. The paraphrase set is the hardest for lexical matching (BM25 MRR 0.628-0.640).
+
+**Easy set**: `data/eval_qa.json`, the original 15 direct questions on the sample PDF only (25 chunks). Everything saturates at hit@3 = 1.000; hit@1 / MRR: hybrid 0.867 / 0.933 -> hybrid + rerank 0.933 / 0.967 (a one-question difference, not significant). This is why the hard set was added.
+
+**Cold start** (this machine, 37 chunks, embedding model already downloaded, shared CPU): building the index took 19.3 s without cache hits vs 0.01 s with a warm persistent cache (embedding step only; model load and BM25 are not included). Streamlit Cloud disks are ephemeral, so the cache helps within a container's lifetime.
+
+## Limitations
+
+- Page-level gold labels only. The faithfulness check is lexical and was unit-tested, not benchmarked against human judgements; it was not run against a live LLM here (no key).
+- The hard set is small (48 q) and its distractor documents are synthetic, so absolute numbers are not a claim about real-world corpora.
+- Page-image highlights are approximate: OCR-based boxes mark lines whose words overlap the chunk; the highlight was checked visually on the sample, not benchmarked. Answer quality (not just retrieval) was not evaluated.
+- Dense model is English-focused; first run downloads ~130 MB (+ ~80 MB reranker).
+- OCR quality is imperfect (e.g. "2o0" for "200"); OCR of large uploads is slow on CPU.
+- The sample PDF is a third-party article included for demonstration.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+# open http://localhost:8501, ask a question about the bundled sample PDF or upload your own
+```
+
+Optionally set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (env var or `.streamlit/secrets.toml`) or paste the key in the sidebar. Keys are never stored.
+
+## Tests and CI
+
+```bash
+python -m pytest -q          # 36 tests, all offline: embedder, reranker and LLM are mocked
+ruff check .
+python scripts/benchmark.py  # reproduces the result tables (downloads models)
+```
+
+CI (`.github/workflows/ci.yml`, Python 3.13) runs ruff, bandit, pip-audit and pytest.
+
+## Deploy
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py) (one tap). Manual: share.streamlit.io: repository `hybrid-search-rag`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap.
+
+## Project structure
+
+```text
+streamlit_app.py   Streamlit UI
+docchat/           extract, chunking, retrieval, cache, llm, faithfulness, pageimage, service, evaluation
+data/              Sample PDF, cached OCR text, evaluation sets, distractor documents
+scripts/           benchmark.py
+tests/             pytest suite (offline)
+docs/              DECISIONS.md and screenshots/
+```
+
+## Data & licences
+
+The sample PDF `data/HealthyHeart.pdf` is a third-party Healthline article included for demonstration only. `data/distractor_docs.json` and the evaluation question sets were written for this repo. Models (`BAAI/bge-small-en-v1.5`, `Xenova/ms-marco-MiniLM-L-6-v2`) are downloaded at runtime under their own licences. Uploaded PDFs stay in your session.

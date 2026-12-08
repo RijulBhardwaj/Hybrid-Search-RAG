@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pytest ruff bandit pip-audit
+      - run: ruff check .
+      - run: bandit -q -r docchat scripts streamlit_app.py -ll
+      - run: pip-audit -r requirements.txt
+      # all tests are offline: embedder, reranker and LLM are mocked
+      - run: python -m pytest -q

@@ -1,9 +1,11 @@
-llama-index-core>=0.14,<0.15
-llama-index-embeddings-fastembed>=0.8
-llama-index-vector-stores-chroma>=0.7
-llama-index-retrievers-bm25>=0.9
-llama-index-llms-huggingface-api>=0.9
-chromadb>=1.5
-fastembed>=0.9
-pymupdf
-rapidocr-onnxruntime
+streamlit==1.68.0
+pandas==3.0.5
+numpy==2.5.3
+pypdf==6.21.4
+rank-bm25==0.2.2
+fastembed==0.9.1
+anthropic==2.17.0
+openai==3.63.0
+# Optional OCR for scanned PDFs (pip-only, onnxruntime); the app degrades gracefully if absent
+pypdfium2==5.14.0
+rapidocr-onnxruntime==1.2.3
