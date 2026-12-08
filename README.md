@@ -4,7 +4,7 @@
 
 Ask questions about PDFs and get the exact passages (with page numbers and scores) that answer them. Add an LLM key and you also get a grounded answer with inline `[page]` citations and an explicit "I don't know" when the documents do not cover the question.
 
-[![CI](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![CI](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/hybrid-search-rag/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=main&mainModule=streamlit_app.py)
 
 ## Screenshots
 
@@ -102,7 +102,7 @@ CI (`.github/workflows/ci.yml`, Python 3.13) runs ruff, bandit, pip-audit and py
 
 ## Deploy
 
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py) (one tap). Manual: share.streamlit.io: repository `hybrid-search-rag`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap.
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hybrid-search-rag&branch=main&mainModule=streamlit_app.py) (one tap). Manual: share.streamlit.io: repository `hybrid-search-rag`, branch `main`, main file `streamlit_app.py`, Python 3.13. Optional secrets: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (otherwise users paste a key in the sidebar). `.streamlit/config.toml` sets the theme and a 50 MB upload cap.
 
 ## Project structure
 
