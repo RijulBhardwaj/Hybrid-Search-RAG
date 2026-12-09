@@ -118,3 +118,13 @@ docs/              DECISIONS.md and screenshots/
 ## Data & licences
 
 The sample PDF `data/HealthyHeart.pdf` is a third-party Healthline article included for demonstration only. `data/distractor_docs.json` and the evaluation question sets were written for this repo. Models (`BAAI/bge-small-en-v1.5`, `Xenova/ms-marco-MiniLM-L-6-v2`) are downloaded at runtime under their own licences. Uploaded PDFs stay in your session.
+
+<!-- ai-profile:start -->
+## Author
+
+Built by **Rijul Bhardwaj**, AI Engineer at Accion Labs (Bengaluru, India).
+
+[Portfolio](https://personal-website.rijul-ec21.workers.dev/) · [GitHub](https://github.com/RijulBhardwaj) · [LinkedIn](https://www.linkedin.com/in/rijul-bhardwaj-22206629a)
+
+To cite this project, use **Cite this repository** on the GitHub page (from `CITATION.cff`).
+<!-- ai-profile:end -->
