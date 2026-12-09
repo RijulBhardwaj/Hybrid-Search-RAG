@@ -1,0 +1,23 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Hybrid Search RAG"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/Hybrid-Search-RAG"
+url: "https://github.com/RijulBhardwaj/Hybrid-Search-RAG"
+abstract: "DocChat: cited answers over your own PDFs. Hybrid dense + BM25 retrieval returns page-numbered passages, with optional LLM answers that cite their pages. Streamlit app."
+keywords:
+  - "bm25"
+  - "chromadb"
+  - "fastembed"
+  - "hybrid-search"
+  - "llamaindex"
+  - "python"
+  - "rag"
+  - "retrieval-augmented-generation"
+  - "streamlit"
+  - "vector-search"
